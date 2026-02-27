@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora BTU - Jacuzzi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 50%, #ff9068 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de burbujas animadas de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 200, 200, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 150, 150, 0.05) 0%, transparent 30%);
+            pointer-events: none;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 80px rgba(255, 65, 108, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+            padding: 40px;
+            max-width: 850px;
+            width: 100%;
+            animation: slideIn 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #c41e3a;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.4em;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(196, 30, 58, 0.1);
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        h1::after {
+            content: '♨️';
+            position: absolute;
+            right: 20%;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8em;
+            animation: steam 2s ease-in-out infinite;
+        }
+
+        @keyframes steam {
+            0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.8; }
+            50% { transform: translateY(-60%) scale(1.1); opacity: 1; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #e74c3c;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            border-left: none;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 
+                0 10px 30px rgba(255, 65, 108, 0.3),
+                0 0 0 2px rgba(255, 255, 255, 0.3) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formula-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 70%
+            );
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #c41e3a;
+            font-weight: 700;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s;
+        }
+
+        .input-group:focus-within label {
+            color: #ff416c;
+            transform: translateX(5px);
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 3px solid #ffd1d1;
+            border-radius: 14px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ff416c;
+            box-shadow: 
+                0 0 0 4px rgba(255, 65, 108, 0.15),
+                0 5px 15px rgba(255, 65, 108, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .unit {
+            position: absolute;
+            right: 18px;
+            top: 46px;
+            color: #ff6b6b;
+            font-size: 0.95em;
+            font-weight: 700;
+            background: rgba(255, 209, 209, 0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .jacuzzi-sizes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .size-btn {
+            padding: 18px 12px;
+            background: white;
+            border: 3px solid #ffd1d1;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 0.95em;
+            color: #c41e3a;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .size-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+        }
+
+        .size-btn:hover {
+            border-color: #ff416c;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 65, 108, 0.3);
+            color: white;
+        }
+
+        .size-btn:hover::before {
+            opacity: 1;
+        }
+
+        .size-btn span {
+            position: relative;
+            z-index: 1;
+            display: block;
+        }
+
+        .size-btn strong {
+            font-size: 1.3em;
+            display: block;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 50%, #ff9068 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.3em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 
+                0 10px 30px rgba(255, 65, 108, 0.4),
+                0 0 0 3px rgba(255, 255, 255, 0.3) inset;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '🔥';
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4em;
+            animation: flame 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes flame {
+            from { transform: translateY(-50%) scale(1); }
+            to { transform: translateY(-50%) scale(1.2); }
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 15px 40px rgba(255, 65, 108, 0.6),
+                0 0 0 3px rgba(255, 255, 255, 0.3) inset;
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 
+                0 15px 35px rgba(255, 65, 108, 0.4),
+                0 0 0 2px rgba(255, 255, 255, 0.2) inset;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .result-card:hover::before {
+            opacity: 1;
+        }
+
+        .result-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 
+                0 20px 45px rgba(255, 65, 108, 0.5),
+                0 0 0 2px rgba(255, 255, 255, 0.3) inset;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            opacity: 0.95;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 2.4em;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .result-unit {
+            font-size: 0.9em;
+            opacity: 0.9;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .info-section {
+            margin-top: 35px;
+            padding: 25px;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            border-radius: 16px;
+            border: 2px solid #ffd1d1;
+            position: relative;
+        }
+
+        .info-section::before {
+            content: '💡';
+            position: absolute;
+            top: -15px;
+            left: 25px;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            border: 2px solid #ffd1d1;
+        }
+
+        .info-title {
+            color: #c41e3a;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        .info-text {
+            color: #8b2635;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        .info-text strong {
+            color: #ff416c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Animación de calor para resultados */
+        @keyframes heatWave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0s; }
+        .result-card:nth-child(2) { animation-delay: 0.1s; }
+        .result-card:nth-child(3) { animation-delay: 0.2s; }
+        .result-card:nth-child(4) { animation-delay: 0.3s; }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.9em;
+            }
+            h1::after {
+                display: none;
+            }
+            button::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora BTU</h1>
+        <p class="subtitle">Potencia necesaria para calentar tu Jacuzzi</p>
+        
+        <div class="formula-box">
+            BTU = 8.33 × Galones × ΔT (°F)
+        </div>
+
+        <div class="jacuzzi-sizes">
+            <div class="size-btn" onclick="setSize(1000)">
+                <span>Pequeño</span>
+                <strong>1,000 L</strong>
+            </div>
+            <div class="size-btn" onclick="setSize(1500)">
+                <span>Mediano</span>
+                <strong>1,500 L</strong>
+            </div>
+            <div class="size-btn" onclick="setSize(2000)">
+                <span>Grande</span>
+                <strong>2,000 L</strong>
+            </div>
+            <div class="size-btn" onclick="setSize(3000)">
+                <span>XL</span>
+                <strong>3,000 L</strong>
+            </div>
+        </div>
+
+        <div class="input-grid">
+            <div class="input-group">
+                <label for="litros">💧 Capacidad del Jacuzzi</label>
+                <input type="number" id="litros" placeholder="Ej: 1500" min="1">
+                <span class="unit">litros</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="tempInicial">🌡️ Temperatura Inicial</label>
+                <input type="number" id="tempInicial" placeholder="Ej: 15" value="15">
+                <span class="unit">°C</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="tempFinal">🔥 Temperatura Objetivo</label>
+                <input type="number" id="tempFinal" placeholder="Ej: 38" value="38">
+                <span class="unit">°C</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="tiempo">⏱️ Tiempo Deseado</label>
+                <input type="number" id="tiempo" placeholder="Ej: 4" value="4">
+                <span class="unit">horas</span>
+            </div>
+        </div>
+
+        <button onclick="calcularBTU()">Calcular BTU Necesarios</button>
+
+        <div id="resultados" class="results hidden">
+            <div class="result-card">
+                <div class="result-label">BTU Totales</div>
+                <div class="result-value" id="btuTotal">0</div>
+                <div class="result-unit">BTU</div>
+            </div>
+            
+            <div class="result-card">
+                <div class="result-label">BTU por Hora</div>
+                <div class="result-value" id="btuHora">0</div>
+                <div class="result-unit">BTU/h</div>
+            </div>
+            
+            <div class="result-card">
+                <div class="result-label">Equivalente en kW</div>
+                <div class="result-value" id="kwTotal">0</div>
+                <div class="result-unit">kilowatts</div>
+            </div>
+            
+            <div class="result-card">
+                <div class="result-label">Galones de Agua</div>
+                <div class="result-value" id="galones">0</div>
+                <div class="result-unit">gal (US)</div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-title">¿Cómo se calcula?</div>
+            <div class="info-text">
+                <strong>Fórmula:</strong> BTU = 8.33 × Galones × ΔT (°F)<br><br>
+                • <strong>8.33</strong>: Peso en libras de 1 galón de agua<br>
+                • <strong>Galones</strong>: Capacidad convertida de litros (1 L = 0.264 gal)<br>
+                • <strong>ΔT</strong>: Diferencia de temperatura en Fahrenheit (°C × 1.8)<br><br>
+                <strong>🔴 Nota importante:</strong> Este cálculo es teórico. En la práctica real, añade un <strong>20-30% extra</strong> por pérdidas térmicas al ambiente, especialmente en climas fríos.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setSize(litros) {
+            document.getElementById('litros').value = litros;
+            // Animación visual
+            const btn = event.target.closest('.size-btn');
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = '';
+            }, 150);
+        }
+
+        function calcularBTU() {
+            const litros = parseFloat(document.getElementById('litros').value);
+            const tempInicial = parseFloat(document.getElementById('tempInicial').value);
+            const tempFinal = parseFloat(document.getElementById('tempFinal').value);
+            const tiempo = parseFloat(document.getElementById('tiempo').value) || 1;
+
+            if (!litros || !tempInicial || !tempFinal) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+
+            // Conversiones
+            const galones = litros * 0.264172;
+            const tempInicialF = (tempInicial * 9/5) + 32;
+            const tempFinalF = (tempFinal * 9/5) + 32;
+            const deltaT = Math.abs(tempFinalF - tempInicialF);
+
+            // Cálculo BTU
+            const btuTotal = 8.33 * galones * deltaT;
+            const btuHora = btuTotal / tiempo;
+            const kw = btuHora / 3412;
+
+            // Mostrar resultados con animación
+            const resultados = document.getElementById('resultados');
+            resultados.classList.remove('hidden');
+            
+            // Animar números
+            animateValue('btuTotal', 0, Math.round(btuTotal), 1000);
+            animateValue('btuHora', 0, Math.round(btuHora), 1000);
+            animateValue('kwTotal', 0, kw.toFixed(2), 1000);
+            animateValue('galones', 0, Math.round(galones), 800);
+
+            // Scroll suave a resultados
+            resultados.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function animateValue(id, start, end, duration) {
+            const obj = document.getElementById(id);
+            const range = end - start;
+            const minTimer = 50;
+            let stepTime = Math.abs(Math.floor(duration / range));
+            stepTime = Math.max(stepTime, minTimer);
+            
+            let startTime = new Date().getTime();
+            let endTime = startTime + duration;
+            let timer;
+            
+            function run() {
+                let now = new Date().getTime();
+                let remaining = Math.max((endTime - now) / duration, 0);
+                let value = Math.round(end - (remaining * range));
+                obj.innerHTML = value.toLocaleString();
+                if (value == end) {
+                    clearInterval(timer);
+                }
+            }
+            
+            timer = setInterval(run, stepTime);
+            run();
+        }
+
+        // Permitir cálculo con Enter
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcularBTU();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
